@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Student Innovation Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#1a1a24;
+  --border:#ffffff12;
+  --border2:#ffffff20;
+  --text:#f0f0f5;
+  --text2:#9090a8;
+  --text3:#5a5a70;
+  --accent:#7c6fff;
+  --accent2:#ff6b9d;
+  --green:#3dffa0;
+  --amber:#ffb83d;
+  --red:#ff5f6d;
+  --blue:#4db8ff;
+  --radius:12px;
+  --radius-sm:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* grain overlay */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.6}
+
+/* layout */
+.shell{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* header */
+.header{padding:40px 0 32px;border-bottom:1px solid var(--border)}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.student-badge{display:flex;align-items:center;gap:14px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#fff;flex-shrink:0}
+.student-name{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.3px}
+.student-sub{color:var(--text2);font-size:13px;margin-top:2px;font-family:'DM Mono',monospace}
+.header-stats{display:flex;gap:20px;flex-wrap:wrap}
+.hstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;text-align:center}
+.hstat-n{font-family:'Syne',sans-serif;font-size:22px;font-weight:700}
+.hstat-l{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;padding:20px 0 0;border-bottom:1px solid var(--border)}
+.tab{padding:10px 20px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:none;border:1px solid transparent;border-bottom:none;color:var(--text2);cursor:pointer;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;transition:.2s;letter-spacing:.02em;margin-bottom:-1px}
+.tab.active{background:var(--surface);border-color:var(--border);border-bottom-color:var(--surface);color:var(--text)}
+.tab:hover:not(.active){color:var(--text);background:var(--surface2)}
+
+/* views */
+.view{display:none;padding:32px 0 64px;animation:fadeIn .3s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* section titles */
+.section-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ───── COMPETITIONS ───── */
+.competitions-intro{margin-bottom:32px}
+.competitions-intro h2{font-family:'Syne',sans-serif;font-size:32px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.competitions-intro p{color:var(--text2);font-size:15px;line-height:1.7;max-width:600px}
+
+.pick-banner{background:linear-gradient(135deg,#1e1a3a,#1a1e35);border:1px solid var(--accent);border-radius:var(--radius);padding:20px 24px;margin-bottom:36px;display:flex;align-items:center;gap:16px}
+.pick-star{font-size:28px;flex-shrink:0}
+.pick-text h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.pick-text p{font-size:13px;color:var(--text2);line-height:1.6}
+.pick-text strong{color:var(--text)}
+
+.comp-grid{display:grid;gap:16px}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:.25s;cursor:pointer;position:relative;overflow:hidden}
+.comp-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--card-accent,var(--accent))}
+.comp-card:hover{border-color:var(--border2);transform:translateX(2px)}
+.comp-card.recommended{border-color:var(--accent);background:linear-gradient(135deg,#131222,var(--surface))}
+.comp-card.recommended .comp-badge{background:#2a244a;color:var(--accent);border-color:var(--accent)}
+
+.comp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.comp-title-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.comp-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 7px;flex-shrink:0}
+.comp-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;letter-spacing:-0.2px}
+.comp-badge{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;flex-shrink:0;white-space:nowrap}
+
+.comp-meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.comp-meta-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)}
+.comp-meta-item svg{opacity:.6}
+.meta-val{color:var(--text);font-weight:500}
+.meta-deadline{color:var(--red) !important}
+.meta-deadline .meta-val{color:var(--red) !important}
+
+.comp-desc{font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.comp-prizes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.prize-tag{font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-family:'DM Mono',monospace}
+.prize-tag.gold{border-color:#b8860b;color:var(--amber)}
+.prize-tag.silver{border-color:#4a6a8a;color:var(--blue)}
+
+.comp-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comp-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:4px;background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.comp-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);text-decoration:none;font-weight:500;padding:7px 16px;border:1px solid var(--accent);border-radius:var(--radius-sm);transition:.2s;flex-shrink:0}
+.comp-link:hover{background:#7c6fff18}
+.comp-link svg{width:13px;height:13px}
+
+/* urgency indicators */
+.urgency-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.urgency-hot{background:var(--red);box-shadow:0 0 6px var(--red)}
+.urgency-warm{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.urgency-ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* ───── SESSIONS ───── */
+.sessions-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:gap}
+.sessions-header h2{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;letter-spacing:-0.3px}
+.progress-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:32px}
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px}
+.prog-n{font-family:'Syne',sans-serif;font-size:24px;font-weight:700}
+.prog-n.green{color:var(--green)}
+.prog-n.amber{color:var(--amber)}
+.prog-n.blue{color:var(--blue)}
+.prog-l{font-size:11px;color:var(--text2);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+
+.phase-strip{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.phase-pill{font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text2);font-family:'DM Mono',monospace;cursor:pointer;transition:.2s}
+.phase-pill.active,.phase-pill:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.sessions-list{display:grid;gap:12px}
+.session-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.2s}
+.session-card:hover{border-color:var(--border2)}
+.session-card.done{opacity:.8}
+.sess-header{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+.sess-num{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;flex-shrink:0;background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.sess-num.phase-init{background:#1a1a3a;color:#9090e8;border-color:#3a3a6a}
+.sess-num.phase-plan{background:#1a2a1a;color:#70c870;border-color:#2a5a2a}
+.sess-num.phase-dev{background:#2a1a1a;color:#e89090;border-color:#5a2a2a}
+.sess-num.phase-impl{background:#2a1e10;color:#e8b870;border-color:#5a3a1a}
+.sess-num.phase-eval{background:#1a2a2a;color:#70c8e8;border-color:#1a4a5a}
+.sess-num.done-num{background:#0a2a1a;color:var(--green);border-color:#1a5a3a}
+.sess-info{flex:1;min-width:0}
+.sess-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-phase{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.sess-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sess-status{font-size:11px;padding:3px 9px;border-radius:20px;font-family:'DM Mono',monospace}
+.status-pending{background:#1a1a24;color:var(--text3);border:1px solid var(--border)}
+.status-done{background:#0a2a1a;color:var(--green);border:1px solid #1a5a3a}
+.status-active{background:#1e1a2e;color:var(--accent);border:1px solid var(--accent)}
+.sess-chevron{color:var(--text3);transition:.3s;font-size:12px}
+.session-card.open .sess-chevron{transform:rotate(180deg)}
+
+.sess-body{display:none;padding:0 20px 20px;border-top:1px solid var(--border)}
+.session-card.open .sess-body{display:block}
+.sess-about{font-size:13px;color:var(--text2);line-height:1.7;margin:16px 0 14px;padding:12px 14px;background:var(--surface2);border-radius:var(--radius-sm);border-left:3px solid var(--card-color,var(--accent))}
+.checklist-title{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.checklist{display:grid;gap:7px}
+.check-item{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:8px 10px;border-radius:var(--radius-sm);transition:.15s}
+.check-item:hover{background:var(--surface2)}
+.check-item input[type=checkbox]{display:none}
+.check-box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;margin-top:1px}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green)}
+.check-item.checked .check-box::after{content:'';width:10px;height:6px;border-left:2px solid #000;border-bottom:2px solid #000;transform:rotate(-45deg) translateY(-1px)}
+.check-label{font-size:13px;color:var(--text);line-height:1.5;transition:.2s}
+.check-item.checked .check-label{color:var(--text3);text-decoration:line-through}
+.sess-notes-wrap{margin-top:16px}
+.sess-notes{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:vertical;min-height:64px;outline:none;transition:.2s}
+.sess-notes:focus{border-color:var(--accent)}
+.sess-notes::placeholder{color:var(--text3)}
+.sess-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
+.mark-done-btn{padding:7px 16px;background:transparent;border:1px solid var(--green);color:var(--green);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif}
+.mark-done-btn:hover{background:#3dffa018}
+.session-card.done .mark-done-btn{background:#0a2a1a;opacity:.6}
+.date-input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:.2s}
+.date-input:focus{border-color:var(--accent)}
+
+/* progress bar */
+.overall-progress{margin-bottom:32px}
+.prog-bar-wrap{background:var(--surface2);border-radius:100px;height:6px;overflow:hidden;margin-top:8px}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:100px;transition:.4s}
+.prog-bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+
+/* save btn */
+.save-btn{padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:.2s}
+.save-btn:hover{background:#6a5eee;transform:translateY(-1px)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--green);color:var(--green);padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-family:'DM Mono',monospace;z-index:999;opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+@media(max-width:600px){
+  .comp-top{flex-direction:column}
+  .comp-footer{flex-direction:column;align-items:flex-start}
+  .header-stats{gap:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="header">
+    <div class="header-top">
+      <div class="student-badge">
+        <div class="avatar" id="avatarEl">--</div>
+        <div>
+          <div class="student-name" id="studentNameDisplay">Student Name</div>
+          <div class="student-sub" id="studentSubDisplay">Grade — · School —</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="hstat"><div class="hstat-n" id="hstatSessions">0/12</div><div class="hstat-l">Sessions</div></div>
+        <div class="hstat"><div class="hstat-n" id="hstatChecks">0%</div><div class="hstat-l">Tasks Done</div></div>
+        <div class="hstat"><div class="hstat-n" style="color:var(--amber)">7</div><div class="hstat-l">Competitions</div></div>
+      </div>
+    </div>
+    <!-- Student quick-edit -->
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <input id="inputName" placeholder="Your Name" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:180px" oninput="updateStudentHeader()"/>
+      <input id="inputGrade" placeholder="Grade (e.g. 9)" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:130px" oninput="updateStudentHeader()"/>
+      <input id="inputSchool" placeholder="School Name" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:200px" oninput="updateStudentHeader()"/>
+      <input id="inputProject" placeholder="Project Name" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:220px" oninput="updateStudentHeader()"/>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('competitions',this)">🏆 Competition Directory</button>
+    <button class="tab" onclick="switchTab('sessions',this)">📋 Session Tracker</button>
+  </div>
+
+  <!-- ═══ VIEW: COMPETITIONS ═══ -->
+  <div class="view active" id="view-competitions">
+
+    <div style="margin-bottom:28px;padding-top:8px">
+      <div class="section-label">7 opportunities</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px">Competition Directory</h2>
+      <p style="color:var(--text2);font-size:14px;line-height:1.7;max-width:640px">Curated competitions for student innovators. Deadlines, prizes, eligibility and direct links — everything you need to decide where to compete.</p>
+    </div>
+
+    <!-- PICK ONE RECOMMENDATION -->
+    <div class="pick-banner">
+      <div class="pick-star">⭐</div>
+      <div class="pick-text">
+        <h3>Our Recommendation — Pick This One First</h3>
+        <p><strong>IRIS National Fair</strong> is the best starting point. It's India's most prestigious school-level science fair, accepted internationally, offers mentorship, and opens doors to ISEF. Strong project documentation from PassionTrack sessions maps directly to IRIS submission requirements. <strong>Deadline: ~January 2026</strong> — start now.</p>
+      </div>
+    </div>
+
+    <div class="comp-grid" id="compGrid"></div>
+  </div>
+
+  <!-- ═══ VIEW: SESSIONS ═══ -->
+  <div class="view" id="view-sessions">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;padding-top:8px">
+      <div>
+        <div class="section-label">12 sessions · innovation project lifecycle</div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:30px;font-weight:700;letter-spacing:-0.5px">Session Tracker</h2>
+      </div>
+      <button class="save-btn" onclick="saveAll()">Save Progress</button>
+    </div>
+
+    <div class="overall-progress">
+      <div class="prog-bar-label">
+        <span>Overall completion</span>
+        <span id="overallPct">0%</span>
+      </div>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" id="overallBar" style="width:0%"></div></div>
+    </div>
+
+    <div class="progress-overview">
+      <div class="prog-card"><div class="prog-n green" id="doneSessions">0</div><div class="prog-l">Sessions done</div></div>
+      <div class="prog-card"><div class="prog-n amber" id="doneChecks">0</div><div class="prog-l">Tasks checked</div></div>
+      <div class="prog-card"><div class="prog-n blue" id="totalChecks">0</div><div class="prog-l">Total tasks</div></div>
+      <div class="prog-card"><div class="prog-n" id="remainSessions" style="color:var(--text2)">12</div><div class="prog-l">Sessions left</div></div>
+    </div>
+
+    <div class="phase-strip">
+      <div class="phase-pill active" onclick="filterPhase('all',this)">All Phases</div>
+      <div class="phase-pill" onclick="filterPhase('Initiation',this)">Initiation</div>
+      <div class="phase-pill" onclick="filterPhase('Planning',this)">Planning</div>
+      <div class="phase-pill" onclick="filterPhase('Development',this)">Development</div>
+      <div class="phase-pill" onclick="filterPhase('Implementation',this)">Implementation</div>
+      <div class="phase-pill" onclick="filterPhase('Evaluation',this)">Evaluation</div>
+    </div>
+
+    <div class="sessions-list" id="sessionsList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Progress saved!</div>
+
+<script>
+const COMPETITIONS = [
+  {
+    id:1,
+    title:"Road Safety Hackathon — IIT Madras",
+    badge:"Hackathon",
+    accent:"#ff5f6d",
+    urgency:"hot",
+    organizer:"IIT Madras / MoRTH",
+    eligibility:"School & college students (India)",
+    date:"Announced annually — check portal for 2026 dates",
+    deadline:"Registration typically Feb–March (watch portal)",
+    prize:"Cash prizes + certificates + incubation support",
+    prizes:["₹1L–5L prize pool","IIT Madras mentorship","Incubation pathway","National recognition"],
+    desc:"Tackle India's road safety crisis with technology. Teams build prototypes, apps, or data solutions addressing accident prevention, traffic management, pedestrian safety, or emergency response. Judged by IIT faculty and industry experts.",
+    tags:["IoT","AI/ML","App Dev","Data Science","Hardware"],
+    link:"https://iitmadras.ac.in",
+    linkText:"IIT Madras Portal",
+    prizeType:"silver"
+  },
+  {
+    id:2,
+    title:"IRIS National Fair",
+    badge:"Science Fair · Recommended",
+    accent:"#7c6fff",
+    urgency:"hot",
+    organizer:"Intel India / IRIS",
+    eligibility:"Grades 7–12, Indian students",
+    date:"Fair: February 2026 (tentative)",
+    deadline:"School/regional submission: October–November 2025",
+    prize:"Top teams qualify for ISEF (USA) + cash + medals",
+    prizes:["ISEF qualification","USD prizes at ISEF","Gold/Silver/Bronze medals","Institutional recognition"],
+    desc:"India's premier science and engineering fair for school students, affiliated with Intel ISEF — the world's largest pre-college science competition. Projects in STEM disciplines are evaluated by PhD researchers. Winners represent India internationally. Perfect for a well-documented passion project.",
+    tags:["All STEM fields","Research","Prototyping","Engineering"],
+    link:"https://www.irisnationalfair.org",
+    linkText:"IRIS Portal",
+    prizeType:"gold",
+    recommended:true
+  },
+  {
+    id:3,
+    title:"USAII Global AI Hackathon 2026",
+    badge:"AI Hackathon · Global",
+    accent:"#4db8ff",
+    urgency:"warm",
+    organizer:"USAII (US Artificial Intelligence Institute)",
+    eligibility:"Students worldwide, all ages",
+    date:"2026 — dates TBA (check portal)",
+    deadline:"Registration opens Q1 2026",
+    prize:"USD cash prizes + certificates + global recognition",
+    prizes:["USD cash prizes","Global leaderboard","USAII certification","LinkedIn-worthy credential"],
+    desc:"A global hackathon focused on responsible AI innovation. Students build AI-powered projects addressing real-world challenges. Judging criteria include impact, technical depth, ethical consideration, and presentation quality. Entirely online — anyone worldwide can participate.",
+    tags:["AI","Machine Learning","NLP","Computer Vision","Responsible AI"],
+    link:"https://www.usaii.org",
+    linkText:"USAII Portal",
+    prizeType:"silver"
+  },
+  {
+    id:4,
+    title:"EIRO 2026 — Robofest EIRO",
+    badge:"Robotics",
+    accent:"#3dffa0",
+    urgency:"warm",
+    organizer:"Lawrence Technological University (USA)",
+    eligibility:"K-12 students, team of 2–5",
+    date:"Competition: May–June 2026",
+    deadline:"Registration: January–February 2026",
+    prize:"Trophies + scholarships + international recognition",
+    prizes:["EIRO trophies","Scholarship eligibility","International travel","College recognition"],
+    desc:"Robofest EIRO (Exhibition and International Robot Olympics) challenges teams to build autonomous robots that complete missions without human intervention. Emphasizes programming logic, mechanical design, and problem-solving. Teams can enter Game, BottleSumo, or Life Performance categories.",
+    tags:["Robotics","Autonomous","Programming","Hardware","Team"],
+    link:"https://www.robofest.net",
+    linkText:"Robofest Portal",
+    prizeType:"silver"
+  },
+  {
+    id:5,
+    title:"Conrad Challenge",
+    badge:"Entrepreneurship · USA",
+    accent:"#ffb83d",
+    urgency:"ok",
+    organizer:"Conrad Foundation (NASA astronaut Pete Conrad)",
+    eligibility:"Ages 13–18, teams of 2–5, worldwide",
+    date:"Final Innovation Summit: April 2026",
+    deadline:"Phase 1 submission: November 2025",
+    prize:"Cash + scholarships + mentorship + NASA connections",
+    prizes:["$10,000+ scholarships","NASA mentors","Innovation Summit","Media coverage"],
+    desc:"The Conrad Challenge tasks teams with solving a real-world problem in one of five categories: Aerospace & Aviation, Cyber-Technology & Security, Energy & Environment, Health & Nutrition, and Innovation & Exploration. Submit a business plan + prototype. Mentored by NASA astronauts and Fortune 500 executives.",
+    tags:["Innovation","Business Plan","STEM","Entrepreneurship","Prototype"],
+    link:"https://www.conradchallenge.org",
+    linkText:"Conrad Challenge",
+    prizeType:"gold"
+  },
+  {
+    id:6,
+    title:"Super Builders — AI Hackathon (School Edition)",
+    badge:"AI · School",
+    accent:"#ff6b9d",
+    urgency:"ok",
+    organizer:"Various EdTech / AI orgs (India editions)",
+    eligibility:"School students, India-focused",
+    date:"Multiple rounds through 2026",
+    deadline:"Rolling registrations — check organizer portal",
+    prize:"Goodies, certificates, mentorship sessions",
+    prizes:["Certificates","AI tool credits","Mentorship","School recognition"],
+    desc:"School-edition AI hackathons run by edtech platforms and AI companies targeting younger builders. Participants ideate and build AI-powered applications within 24–48 hours with guided tracks and mentor support. Great as a first hackathon experience before competing at higher levels.",
+    tags:["AI","No-code/Low-code","School","Beginner-friendly","Team"],
+    link:"https://unstop.com",
+    linkText:"Find on Unstop",
+    prizeType:"silver"
+  },
+  {
+    id:7,
+    title:"Citizen Entrepreneurship Competition",
+    badge:"Entrepreneurship · Global",
+    accent:"#a78bfa",
+    urgency:"ok",
+    organizer:"Entrepreneurship.de Foundation (Germany)",
+    eligibility:"Young entrepreneurs worldwide, 16–30",
+    date:"Annual — 2026 cycle open",
+    deadline:"Submission: mid-2026 (check website)",
+    prize:"EUR cash + global recognition + network",
+    prizes:["EUR cash prizes","Global audience","Entrepreneurship network","Publication feature"],
+    desc:"An international competition rewarding social and civic entrepreneurship. Participants submit business concepts that create positive societal impact. Strong emphasis on sustainability, social innovation, and scalable solutions. Entirely online — teams from any country can compete. Great for social-tech projects.",
+    tags:["Social Innovation","Sustainability","Business Concept","Global","Social Impact"],
+    link:"https://entrepreneurship.de/en/competition",
+    linkText:"Entrepreneurship.de",
+    prizeType:"gold"
+  }
+];
+
+const SESSIONS = [
+  {
+    num:1, phase:"Initiation", phaseClass:"phase-init",
+    name:"Introduction to the Project",
+    cardColor:"#7c6fff",
+    about:"Kickoff session. Student and mentor align on the big picture — what problem are we solving, why does it matter, and what kind of project will this be. Ends with a shared vision document.",
+    tasks:[
+      "Brainstorm and write down 3 problem statements you care about",
+      "Choose one core problem to focus on",
+      "Define who is affected by this problem (target users)",
+      "Write a 2-sentence project vision statement",
+      "Research 2–3 existing solutions to this problem",
+      "Identify what makes your approach different",
+      "Create a project title and one-line pitch",
+      "Set up project folder / notebook for documentation"
+    ]
+  },
+  {
+    num:2, phase:"Initiation", phaseClass:"phase-init",
+    name:"Defining Objectives & Scope",
+    cardColor:"#9b8aff",
+    about:"Translate the vision into concrete, measurable objectives. Define what the project will and won't include — scope creep is the biggest project killer.",
+    tasks:[
+      "Write 3–5 SMART project objectives",
+      "Create a project scope: what's IN (features/functions)",
+      "Create a project scope: what's OUT (limitations)",
+      "Identify 3 success metrics — how will you know it worked?",
+      "List any technical or resource constraints",
+      "Identify required skills and tools",
+      "Draft a one-page project brief",
+      "Get mentor sign-off on objectives"
+    ]
+  },
+  {
+    num:3, phase:"Planning", phaseClass:"phase-plan",
+    name:"Research & Resource Planning",
+    cardColor:"#3dffa0",
+    about:"Deep-dive research phase. Understand the domain thoroughly, find datasets or APIs, survey existing literature, and map out everything you need to build the project.",
+    tasks:[
+      "Conduct background research (min 5 credible sources)",
+      "Summarize key findings in a research note",
+      "Identify datasets, APIs or materials needed",
+      "Find and bookmark 2 technical tutorials relevant to your stack",
+      "List tools and technologies to be used",
+      "Identify knowledge gaps that need filling",
+      "Map out resource requirements (hardware, software, cost)",
+      "Create a references/bibliography list"
+    ]
+  },
+  {
+    num:4, phase:"Planning", phaseClass:"phase-plan",
+    name:"Timeline & Milestones",
+    cardColor:"#50e898",
+    about:"Convert the plan into a calendar. Build a realistic timeline with milestones, buffer time for testing, and map against competition deadlines.",
+    tasks:[
+      "List all major deliverables from idea to final submission",
+      "Estimate time needed for each deliverable",
+      "Create a week-by-week project timeline",
+      "Add competition deadlines to the timeline",
+      "Identify critical path — what blocks what?",
+      "Build in 2-week buffer before submission dates",
+      "Define milestone checkpoints (Sessions 6, 9, 12)",
+      "Share timeline with mentor and get feedback"
+    ]
+  },
+  {
+    num:5, phase:"Development", phaseClass:"phase-dev",
+    name:"Initial Development & Prototyping",
+    cardColor:"#ff8a8a",
+    about:"First build sprint. Create the most basic version of the core idea — a sketch, mockup, rough code, or proof-of-concept. Focus on validating feasibility, not perfection.",
+    tasks:[
+      "Set up development environment / workspace",
+      "Build or sketch the first rough prototype",
+      "Test the core concept — does the basic idea work?",
+      "Document what you built and how",
+      "Note 3 things that worked well",
+      "Note 3 things that need improvement",
+      "Take photos / screenshots of prototype v1",
+      "Write a brief progress note for your journal"
+    ]
+  },
+  {
+    num:6, phase:"Development", phaseClass:"phase-dev",
+    name:"Core Build — Coding / Creating",
+    cardColor:"#ff6b6b",
+    about:"Main build sprint. Develop the primary features of your project with attention to quality and documentation. This is where the bulk of technical work happens.",
+    tasks:[
+      "Implement core feature #1 (define before session)",
+      "Implement core feature #2",
+      "Write inline comments/documentation as you code",
+      "Test each feature as it's built",
+      "Fix any critical bugs encountered",
+      "Commit code to version control (GitHub etc.)",
+      "Update project documentation with new features",
+      "Demo progress to mentor at end of session"
+    ]
+  },
+  {
+    num:7, phase:"Development", phaseClass:"phase-dev",
+    name:"Testing & Refining",
+    cardColor:"#ff5050",
+    about:"Structured testing session. Try to break your project. Get someone else to use it. Collect feedback and build a list of fixes and improvements.",
+    tasks:[
+      "Define 5 test scenarios for your project",
+      "Run all test scenarios and document results",
+      "Get at least one peer to test the project",
+      "Collect feedback (use a simple 5-question form)",
+      "Prioritize bugs: critical / important / nice-to-fix",
+      "Fix all critical bugs this session",
+      "Update documentation to reflect current state",
+      "Re-run test scenarios after fixes"
+    ]
+  },
+  {
+    num:8, phase:"Development", phaseClass:"phase-dev",
+    name:"Feature Enhancement",
+    cardColor:"#e84040",
+    about:"Polish and expand. Add secondary features, improve UX/UI, optimize performance, and make the project ready for demo-quality presentation.",
+    tasks:[
+      "Review feedback list from Session 7",
+      "Implement top 2 user-requested improvements",
+      "Improve visual design or user interface",
+      "Add any missing documentation or help text",
+      "Optimize for speed or accuracy (if applicable)",
+      "Create a demo dataset or example scenario",
+      "Record a short 2-min demo video of the project",
+      "Update GitHub / portfolio with latest version"
+    ]
+  },
+  {
+    num:9, phase:"Implementation", phaseClass:"phase-impl",
+    name:"Preparing for Implementation / Launch",
+    cardColor:"#ffb83d",
+    about:"Shift from builder to presenter. Prepare how the project will be showcased — write the abstract, build presentation slides, practice your pitch.",
+    tasks:[
+      "Write a 300-word project abstract",
+      "Draft a research paper or project report outline",
+      "Build presentation slide deck (max 10 slides)",
+      "Create a project poster layout",
+      "Prepare demo flow: what you'll show and say",
+      "Practice 3-minute verbal pitch out loud",
+      "Identify which competitions this project fits",
+      "Review competition submission requirements"
+    ]
+  },
+  {
+    num:10, phase:"Implementation", phaseClass:"phase-impl",
+    name:"Finalizing for Production / Submission",
+    cardColor:"#f0a830",
+    about:"Submission-ready sprint. Clean up all deliverables, finalize the report, proofread everything, and submit to at least one competition.",
+    tasks:[
+      "Proofread abstract and report — zero errors",
+      "Finalize all required submission documents",
+      "Submit to target competition #1",
+      "Record / upload any required video or demo",
+      "Verify submission confirmation received",
+      "Back up entire project (code + docs + media)",
+      "Update project portfolio / LinkedIn / website",
+      "Write a 'lessons learned so far' reflection"
+    ]
+  },
+  {
+    num:11, phase:"Implementation", phaseClass:"phase-impl",
+    name:"Post-Implementation Review",
+    cardColor:"#e09020",
+    about:"Reflect and improve after submission. Review what worked, what didn't, how judges or users responded, and plan the next iteration.",
+    tasks:[
+      "Document feedback received post-submission",
+      "Review judging criteria and self-assess honestly",
+      "Identify top 3 areas for improvement",
+      "Create v2 feature list based on feedback",
+      "Update project documentation with post-launch findings",
+      "Write a 1-page reflection on the project journey",
+      "Share learnings with peers or at school",
+      "Plan whether to submit to additional competitions"
+    ]
+  },
+  {
+    num:12, phase:"Evaluation", phaseClass:"phase-eval",
+    name:"Final Evaluation & Review",
+    cardColor:"#4db8ff",
+    about:"Closing session. Celebrate progress, do a comprehensive evaluation against original objectives, present final findings to mentor, and plan next steps beyond this project.",
+    tasks:[
+      "Compare final project against original objectives (Session 2)",
+      "Calculate all 3 success metrics defined in Session 2",
+      "Prepare a final 10-minute presentation to mentor",
+      "Collect final mentor feedback and sign-off",
+      "Finalize and archive all project documentation",
+      "Write project summary for resume / college apps",
+      "Plan next steps: further research, new competition, new project",
+      "Celebrate — document the journey with photos/video"
+    ]
+  }
+];
+
+// ── STATE ──
+let state = {
+  studentName:'', grade:'', school:'', project:'',
+  sessions: SESSIONS.map(s=>({
+    done:false, date:'', notes:'',
+    checks: new Array(s.tasks.length).fill(false)
+  }))
+};
+
+function loadState(){
+  try{
+    const r=localStorage.getItem('sih_v1');
+    if(r){
+      const saved=JSON.parse(r);
+      state=Object.assign(state,saved);
+      if(saved.studentName){document.getElementById('inputName').value=saved.studentName}
+      if(saved.grade){document.getElementById('inputGrade').value=saved.grade}
+      if(saved.school){document.getElementById('inputSchool').value=saved.school}
+      if(saved.project){document.getElementById('inputProject').value=saved.project}
+      updateStudentHeader();
+    }
+  }catch(e){}
+}
+function saveState(){
+  state.studentName=document.getElementById('inputName').value;
+  state.grade=document.getElementById('inputGrade').value;
+  state.school=document.getElementById('inputSchool').value;
+  state.project=document.getElementById('inputProject').value;
+  try{localStorage.setItem('sih_v1',JSON.stringify(state))}catch(e){}
+}
+
+function updateStudentHeader(){
+  const n=document.getElementById('inputName').value||'Student';
+  const g=document.getElementById('inputGrade').value;
+  const sc=document.getElementById('inputSchool').value;
+  const p=document.getElementById('inputProject').value;
+  document.getElementById('studentNameDisplay').textContent=n;
+  document.getElementById('studentSubDisplay').textContent=
+    (g?'Grade '+g:'Grade —')+' · '+(sc||'School —')+(p?' · '+p:'');
+  const initials=n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'--';
+  document.getElementById('avatarEl').textContent=initials;
+}
+
+// ── TABS ──
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+}
+
+// ── COMPETITIONS ──
+function renderCompetitions(){
+  const grid=document.getElementById('compGrid');
+  grid.innerHTML=COMPETITIONS.map(c=>{
+    const urgencyClass=c.urgency==='hot'?'urgency-hot':c.urgency==='warm'?'urgency-warm':'urgency-ok';
+    const urgencyText=c.urgency==='hot'?'Urgent':'Upcoming';
+    const prizesHtml=c.prizes.map(p=>`<span class="prize-tag ${c.prizeType}">${p}</span>`).join('');
+    const tagsHtml=c.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    return `
+    <div class="comp-card${c.recommended?' recommended':''}" style="--card-accent:${c.accent}">
+      <div class="comp-top">
+        <div class="comp-title-wrap">
+          <span class="comp-num">#${c.id}</span>
+          <span class="comp-title">${c.title}</span>
+          ${c.recommended?'<span style="font-size:11px;background:#2a244a;color:var(--accent);padding:3px 10px;border-radius:20px;border:1px solid var(--accent);font-family:\'DM Mono\',monospace">⭐ Recommended</span>':''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="urgency-dot ${urgencyClass}"></span>
+          <span class="comp-badge">${c.badge}</span>
+        </div>
+      </div>
+      <div class="comp-meta">
+        <div class="comp-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>By</span><span class="meta-val">${c.organizer}</span>
+        </div>
+        <div class="comp-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>When</span><span class="meta-val">${c.date}</span>
+        </div>
+        <div class="comp-meta-item meta-deadline">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Deadline</span><span class="meta-val">${c.deadline}</span>
+        </div>
+        <div class="comp-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          <span>Who</span><span class="meta-val">${c.eligibility}</span>
+        </div>
+      </div>
+      <p class="comp-desc">${c.desc}</p>
+      <div class="comp-prizes">${prizesHtml}</div>
+      <div class="comp-footer">
+        <div class="comp-tags">${tagsHtml}</div>
+        <a href="${c.link}" target="_blank" class="comp-link">
+          ${c.linkText}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── SESSIONS ──
+function renderSessions(){
+  const list=document.getElementById('sessionsList');
+  list.innerHTML=SESSIONS.map((s,i)=>{
+    const st=state.sessions[i];
+    const checksHtml=s.tasks.map((t,ci)=>`
+      <label class="check-item${st.checks[ci]?' checked':''}" onclick="toggleCheck(${i},${ci},this)">
+        <input type="checkbox" ${st.checks[ci]?'checked':''}/>
+        <div class="check-box"></div>
+        <span class="check-label">${t}</span>
+      </label>`).join('');
+    const statusClass=st.done?'status-done':'status-pending';
+    const statusText=st.done?'Done':'Pending';
+    return `
+    <div class="session-card${st.done?' done':''}" id="sc-${i}" data-phase="${s.phase}" style="--card-color:${s.cardColor}">
+      <div class="sess-header" onclick="toggleSession(${i})">
+        <div class="sess-num ${st.done?'done-num':s.phaseClass}">${s.num}</div>
+        <div class="sess-info">
+          <div class="sess-name">${s.name}</div>
+          <div class="sess-phase">${s.phase} · ${st.checks.filter(Boolean).length}/${s.tasks.length} tasks</div>
+        </div>
+        <div class="sess-right">
+          <span class="sess-status ${statusClass}">${statusText}</span>
+          <span class="sess-chevron">▾</span>
+        </div>
+      </div>
+      <div class="sess-body">
+        <div class="sess-about">${s.about}</div>
+        <div class="checklist-title">Session Checklist</div>
+        <div class="checklist">${checksHtml}</div>
+        <div class="sess-notes-wrap">
+          <div class="checklist-title" style="margin-top:16px">Session Notes</div>
+          <textarea class="sess-notes" placeholder="Write notes, observations, links, or findings from this session…" oninput="updateNote(${i},this.value)">${st.notes||''}</textarea>
+        </div>
+        <div class="sess-footer">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <label style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">Session date:</label>
+            <input type="date" class="date-input" value="${st.date||''}" onchange="updateDate(${i},this.value)"/>
+          </div>
+          <button class="mark-done-btn" onclick="markDone(${i})">${st.done?'✓ Completed':'Mark as Done'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function toggleSession(i){
+  document.getElementById('sc-'+i).classList.toggle('open');
+}
+function toggleCheck(i,ci,el){
+  state.sessions[i].checks[ci]=!state.sessions[i].checks[ci];
+  el.classList.toggle('checked',state.sessions[i].checks[ci]);
+  el.querySelector('.check-box').style.background=state.sessions[i].checks[ci]?'var(--green)':'';
+  el.querySelector('.check-label').style.color=state.sessions[i].checks[ci]?'var(--text3)':'';
+  el.querySelector('.check-label').style.textDecoration=state.sessions[i].checks[ci]?'line-through':'';
+  updateSessionSubtitle(i);
+  updateStats();
+}
+function updateSessionSubtitle(i){
+  const s=SESSIONS[i];
+  const done=state.sessions[i].checks.filter(Boolean).length;
+  const el=document.querySelector(`#sc-${i} .sess-phase`);
+  if(el) el.textContent=`${s.phase} · ${done}/${s.tasks.length} tasks`;
+}
+function updateNote(i,v){state.sessions[i].notes=v}
+function updateDate(i,v){state.sessions[i].date=v}
+function markDone(i){
+  state.sessions[i].done=!state.sessions[i].done;
+  const card=document.getElementById('sc-'+i);
+  card.classList.toggle('done',state.sessions[i].done);
+  const badge=card.querySelector('.sess-status');
+  badge.className='sess-status '+(state.sessions[i].done?'status-done':'status-pending');
+  badge.textContent=state.sessions[i].done?'Done':'Pending';
+  card.querySelector('.sess-num').className='sess-num '+(state.sessions[i].done?'done-num':SESSIONS[i].phaseClass);
+  card.querySelector('.mark-done-btn').textContent=state.sessions[i].done?'✓ Completed':'Mark as Done';
+  updateStats();
+}
+function updateStats(){
+  const done=state.sessions.filter(s=>s.done).length;
+  const totalChecks=state.sessions.reduce((a,s)=>a+s.checks.length,0);
+  const doneChecks=state.sessions.reduce((a,s)=>a+s.checks.filter(Boolean).length,0);
+  const pct=Math.round(doneChecks/totalChecks*100);
+  document.getElementById('doneSessions').textContent=done;
+  document.getElementById('doneChecks').textContent=doneChecks;
+  document.getElementById('totalChecks').textContent=totalChecks;
+  document.getElementById('remainSessions').textContent=12-done;
+  document.getElementById('overallPct').textContent=pct+'%';
+  document.getElementById('overallBar').style.width=pct+'%';
+  document.getElementById('hstatSessions').textContent=done+'/12';
+  document.getElementById('hstatChecks').textContent=pct+'%';
+}
+function filterPhase(phase,el){
+  document.querySelectorAll('.phase-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.session-card').forEach(card=>{
+    if(phase==='all'||card.dataset.phase===phase){card.style.display='';} else{card.style.display='none';}
+  });
+}
+function saveAll(){
+  saveState();
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+loadState();
+renderCompetitions();
+renderSessions();
+updateStats();
+</script>
+</body>
+</html>
